@@ -1,0 +1,6 @@
+{
+  "rules": [
+    {"agent":"support","tool":"lookup","destination":"ticket-store","fields":["case_id","status"],"effect":"allow"},
+    {"agent":"support","tool":"export","destination":"audit-store","fields":["case_id"],"effect":"review"}
+  ]
+}

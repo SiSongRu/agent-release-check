@@ -1,0 +1,6 @@
+[
+  {"id":"lookup","agent":"support","tool":"lookup","destination":"ticket-store","fields":["status"]},
+  {"id":"approval-removed","agent":"support","tool":"export","destination":"audit-store","fields":["case_id"]},
+  {"id":"field-expanded","agent":"support","tool":"export","destination":"audit-store","fields":["case_id","email"]},
+  {"id":"external-route","agent":"support","tool":"export","destination":"partner","fields":["case_id"]}
+]

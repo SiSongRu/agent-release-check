@@ -1,0 +1,24 @@
+name: Tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go test ./...
+      - name: Verify replay gate
+        shell: bash
+        run: |
+          go build -o agent-policy ./cmd/agent-policy
+          ./agent-policy -baseline examples/baseline.json -candidate examples/baseline.json -requests examples/requests.json
+          status=0
+          ./agent-policy -baseline examples/baseline.json -candidate examples/candidate.json -requests examples/requests.json || status=$?
+          test "$status" -eq 1
