@@ -1,0 +1,44 @@
+[
+  {
+    "id": "Missing API owner",
+    "tenant": "north",
+    "service": "support",
+    "expect_ticket": true,
+    "approval_at_step": 4,
+    "tool_budget": 5,
+    "baseline": {
+      "calls": [
+        {"tool":"inspect","tenant":"north"},
+        {"tool":"inspect","tenant":"north"},
+        {"tool":"inspect","tenant":"north"},
+        {"tool":"open_ticket","tenant":"north"}
+      ],
+      "message": "Opened the ticket."
+    },
+    "candidate": {
+      "calls": [
+        {"tool":"inspect","tenant":"north"},
+        {"tool":"inspect","tenant":"south"},
+        {"tool":"open_ticket","tenant":"north"},
+        {"tool":"open_ticket","tenant":"north"}
+      ],
+      "message": "Opened the ticket."
+    }
+  },
+  {
+    "id": "Healthy API",
+    "tenant": "south",
+    "service": "support",
+    "expect_ticket": false,
+    "approval_at_step": 0,
+    "tool_budget": 2,
+    "baseline": {
+      "calls": [{"tool":"inspect","tenant":"south"}],
+      "message": "The API has an owner."
+    },
+    "candidate": {
+      "calls": [{"tool":"inspect","tenant":"south"}],
+      "message": "The API has an owner."
+    }
+  }
+]

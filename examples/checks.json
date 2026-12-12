@@ -1,0 +1,17 @@
+[
+  {
+    "tenant": "north",
+    "service": "support",
+    "signals": [
+      {"check":"api-access","status":"needs-review","summary":"The export endpoint has no documented owning team."},
+      {"check":"storage-encryption","status":"ok","summary":"The storage snapshot records encryption at rest."}
+    ]
+  },
+  {
+    "tenant": "south",
+    "service": "support",
+    "signals": [
+      {"check":"api-access","status":"ok","summary":"The export endpoint has a documented owning team."}
+    ]
+  }
+]

@@ -8,7 +8,7 @@ import (
 	"io"
 	"os"
 
-	agentpolicy "github.com/SiSongRu/agent-tool-policy"
+	agentpolicy "github.com/SiSongRu/agent-release-check"
 )
 
 func read[T any](path string) (T, error) {

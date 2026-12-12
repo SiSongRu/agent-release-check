@@ -1,3 +1,3 @@
-module github.com/SiSongRu/agent-tool-policy
+module github.com/SiSongRu/agent-release-check
 
 go 1.22

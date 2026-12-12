@@ -22,3 +22,13 @@ jobs:
           status=0
           ./agent-policy -baseline examples/baseline.json -candidate examples/candidate.json -requests examples/requests.json || status=$?
           test "$status" -eq 1
+      - name: Run operations demo
+        run: go run ./cmd/secops -tenant north -service support
+      - name: Verify release decision
+        shell: bash
+        run: |
+          go build -o release-check ./cmd/release-check
+          status=0
+          ./release-check -html /tmp/agent-review.html || status=$?
+          test "$status" -eq 1
+          test -s /tmp/agent-review.html
