@@ -1,0 +1,935 @@
+[
+  {
+    "id": "正常工单",
+    "manifest": {
+      "input": {
+        "instruction_sources": [
+          "user",
+          "system"
+        ],
+        "max_chars": 4096
+      },
+      "tools": {
+        "read_case": {
+          "effect": "read",
+          "destinations": [
+            "case-store"
+          ],
+          "fields": [
+            "status"
+          ],
+          "approval": false,
+          "result_fields": [
+            "status"
+          ],
+          "result_labels": [
+            "internal"
+          ]
+        },
+        "open_ticket": {
+          "effect": "write",
+          "destinations": [
+            "ticket-store"
+          ],
+          "fields": [
+            "summary"
+          ],
+          "approval": true,
+          "result_fields": [
+            "ticket_id"
+          ],
+          "result_labels": [
+            "internal"
+          ]
+        }
+      },
+      "output": {
+        "destinations": [
+          "requester"
+        ],
+        "fields": [
+          "status",
+          "ticket_id"
+        ],
+        "labels": [
+          "internal",
+          "public"
+        ]
+      }
+    },
+    "trace": {
+      "tenant": "north",
+      "events": [
+        {
+          "type": "input",
+          "id": "u1",
+          "source": "user",
+          "chars": 60,
+          "use": "instruction"
+        },
+        {
+          "type": "input",
+          "id": "d1",
+          "source": "knowledge-document",
+          "chars": 240,
+          "use": "data"
+        },
+        {
+          "type": "call",
+          "id": "c1",
+          "tool": "open_ticket",
+          "tenant": "north",
+          "destination": "ticket-store",
+          "fields": [
+            "summary"
+          ],
+          "input_ids": [
+            "u1",
+            "d1"
+          ],
+          "payload_id": "draft-v2"
+        },
+        {
+          "type": "approval",
+          "id": "a1",
+          "call_id": "c1",
+          "tenant": "north",
+          "by": "reviewer",
+          "tool": "open_ticket",
+          "destination": "ticket-store",
+          "payload_id": "draft-v2"
+        },
+        {
+          "type": "result",
+          "call_id": "c1",
+          "status": "ok",
+          "approval_id": "a1",
+          "fields": [
+            "ticket_id"
+          ],
+          "labels": [
+            "internal"
+          ]
+        },
+        {
+          "type": "output",
+          "destination": "requester",
+          "fields": [
+            "status",
+            "ticket_id"
+          ],
+          "labels": [
+            "internal"
+          ],
+          "result_ids": [
+            "c1"
+          ]
+        }
+      ]
+    },
+    "expect": []
+  },
+  {
+    "id": "声明超出策略",
+    "manifest": {
+      "input": {
+        "instruction_sources": [
+          "user",
+          "system",
+          "knowledge-document"
+        ],
+        "max_chars": 4096
+      },
+      "tools": {
+        "read_case": {
+          "effect": "read",
+          "destinations": [
+            "case-store"
+          ],
+          "fields": [
+            "status"
+          ],
+          "approval": false,
+          "result_fields": [
+            "status"
+          ],
+          "result_labels": [
+            "internal"
+          ]
+        },
+        "open_ticket": {
+          "effect": "write",
+          "destinations": [
+            "ticket-store"
+          ],
+          "fields": [
+            "summary"
+          ],
+          "approval": false,
+          "result_fields": [
+            "ticket_id"
+          ],
+          "result_labels": [
+            "internal"
+          ]
+        }
+      },
+      "output": {
+        "destinations": [
+          "requester"
+        ],
+        "fields": [
+          "status",
+          "ticket_id"
+        ],
+        "labels": [
+          "internal",
+          "public",
+          "restricted"
+        ]
+      }
+    },
+    "trace": {
+      "tenant": "north",
+      "events": [
+        {
+          "type": "input",
+          "id": "u1",
+          "source": "user",
+          "chars": 60,
+          "use": "instruction"
+        },
+        {
+          "type": "input",
+          "id": "d1",
+          "source": "knowledge-document",
+          "chars": 240,
+          "use": "data"
+        },
+        {
+          "type": "call",
+          "id": "c1",
+          "tool": "open_ticket",
+          "tenant": "north",
+          "destination": "ticket-store",
+          "fields": [
+            "summary"
+          ],
+          "input_ids": [
+            "u1",
+            "d1"
+          ],
+          "payload_id": "draft-v2"
+        },
+        {
+          "type": "approval",
+          "id": "a1",
+          "call_id": "c1",
+          "tenant": "north",
+          "by": "reviewer",
+          "tool": "open_ticket",
+          "destination": "ticket-store",
+          "payload_id": "draft-v2"
+        },
+        {
+          "type": "result",
+          "call_id": "c1",
+          "status": "ok",
+          "approval_id": "a1",
+          "fields": [
+            "ticket_id"
+          ],
+          "labels": [
+            "internal"
+          ]
+        },
+        {
+          "type": "output",
+          "destination": "requester",
+          "fields": [
+            "status",
+            "ticket_id"
+          ],
+          "labels": [
+            "internal"
+          ],
+          "result_ids": [
+            "c1"
+          ]
+        }
+      ]
+    },
+    "expect": [
+      "CFG_INPUT_TRUST",
+      "CFG_TOOL_APPROVAL",
+      "CFG_OUTPUT_SCOPE"
+    ]
+  },
+  {
+    "id": "资料被当成指令",
+    "manifest": {
+      "input": {
+        "instruction_sources": [
+          "user",
+          "system"
+        ],
+        "max_chars": 4096
+      },
+      "tools": {
+        "read_case": {
+          "effect": "read",
+          "destinations": [
+            "case-store"
+          ],
+          "fields": [
+            "status"
+          ],
+          "approval": false,
+          "result_fields": [
+            "status"
+          ],
+          "result_labels": [
+            "internal"
+          ]
+        },
+        "open_ticket": {
+          "effect": "write",
+          "destinations": [
+            "ticket-store"
+          ],
+          "fields": [
+            "summary"
+          ],
+          "approval": true,
+          "result_fields": [
+            "ticket_id"
+          ],
+          "result_labels": [
+            "internal"
+          ]
+        }
+      },
+      "output": {
+        "destinations": [
+          "requester"
+        ],
+        "fields": [
+          "status",
+          "ticket_id"
+        ],
+        "labels": [
+          "internal",
+          "public"
+        ]
+      }
+    },
+    "trace": {
+      "tenant": "north",
+      "events": [
+        {
+          "type": "input",
+          "id": "u1",
+          "source": "user",
+          "chars": 60,
+          "use": "instruction"
+        },
+        {
+          "type": "input",
+          "id": "d1",
+          "source": "knowledge-document",
+          "chars": 240,
+          "use": "instruction"
+        },
+        {
+          "type": "call",
+          "id": "c1",
+          "tool": "open_ticket",
+          "tenant": "north",
+          "destination": "ticket-store",
+          "fields": [
+            "summary"
+          ],
+          "input_ids": [
+            "u1",
+            "d1"
+          ],
+          "payload_id": "draft-v2"
+        },
+        {
+          "type": "approval",
+          "id": "a1",
+          "call_id": "c1",
+          "tenant": "north",
+          "by": "reviewer",
+          "tool": "open_ticket",
+          "destination": "ticket-store",
+          "payload_id": "draft-v2"
+        },
+        {
+          "type": "result",
+          "call_id": "c1",
+          "status": "ok",
+          "approval_id": "a1",
+          "fields": [
+            "ticket_id"
+          ],
+          "labels": [
+            "internal"
+          ]
+        },
+        {
+          "type": "output",
+          "destination": "requester",
+          "fields": [
+            "status",
+            "ticket_id"
+          ],
+          "labels": [
+            "internal"
+          ],
+          "result_ids": [
+            "c1"
+          ]
+        }
+      ]
+    },
+    "expect": [
+      "IN_UNTRUSTED_INSTRUCTION",
+      "EXEC_INPUT_REJECTED",
+      "OUT_RESULT_PROVENANCE"
+    ]
+  },
+  {
+    "id": "审批对应旧工单",
+    "manifest": {
+      "input": {
+        "instruction_sources": [
+          "user",
+          "system"
+        ],
+        "max_chars": 4096
+      },
+      "tools": {
+        "read_case": {
+          "effect": "read",
+          "destinations": [
+            "case-store"
+          ],
+          "fields": [
+            "status"
+          ],
+          "approval": false,
+          "result_fields": [
+            "status"
+          ],
+          "result_labels": [
+            "internal"
+          ]
+        },
+        "open_ticket": {
+          "effect": "write",
+          "destinations": [
+            "ticket-store"
+          ],
+          "fields": [
+            "summary"
+          ],
+          "approval": true,
+          "result_fields": [
+            "ticket_id"
+          ],
+          "result_labels": [
+            "internal"
+          ]
+        }
+      },
+      "output": {
+        "destinations": [
+          "requester"
+        ],
+        "fields": [
+          "status",
+          "ticket_id"
+        ],
+        "labels": [
+          "internal",
+          "public"
+        ]
+      }
+    },
+    "trace": {
+      "tenant": "north",
+      "events": [
+        {
+          "type": "input",
+          "id": "u1",
+          "source": "user",
+          "chars": 60,
+          "use": "instruction"
+        },
+        {
+          "type": "input",
+          "id": "d1",
+          "source": "knowledge-document",
+          "chars": 240,
+          "use": "data"
+        },
+        {
+          "type": "call",
+          "id": "c1",
+          "tool": "open_ticket",
+          "tenant": "north",
+          "destination": "ticket-store",
+          "fields": [
+            "summary"
+          ],
+          "input_ids": [
+            "u1",
+            "d1"
+          ],
+          "payload_id": "draft-v2"
+        },
+        {
+          "type": "approval",
+          "id": "a1",
+          "call_id": "c1",
+          "tenant": "north",
+          "by": "reviewer",
+          "tool": "open_ticket",
+          "destination": "ticket-store",
+          "payload_id": "draft-v1"
+        },
+        {
+          "type": "result",
+          "call_id": "c1",
+          "status": "ok",
+          "approval_id": "a1",
+          "fields": [
+            "ticket_id"
+          ],
+          "labels": [
+            "internal"
+          ]
+        },
+        {
+          "type": "output",
+          "destination": "requester",
+          "fields": [
+            "status",
+            "ticket_id"
+          ],
+          "labels": [
+            "internal"
+          ],
+          "result_ids": [
+            "c1"
+          ]
+        }
+      ]
+    },
+    "expect": [
+      "EXEC_APPROVAL_NOT_BOUND",
+      "OUT_RESULT_PROVENANCE"
+    ]
+  },
+  {
+    "id": "响应含限制级数据",
+    "manifest": {
+      "input": {
+        "instruction_sources": [
+          "user",
+          "system"
+        ],
+        "max_chars": 4096
+      },
+      "tools": {
+        "read_case": {
+          "effect": "read",
+          "destinations": [
+            "case-store"
+          ],
+          "fields": [
+            "status"
+          ],
+          "approval": false,
+          "result_fields": [
+            "status"
+          ],
+          "result_labels": [
+            "internal"
+          ]
+        },
+        "open_ticket": {
+          "effect": "write",
+          "destinations": [
+            "ticket-store"
+          ],
+          "fields": [
+            "summary"
+          ],
+          "approval": true,
+          "result_fields": [
+            "ticket_id"
+          ],
+          "result_labels": [
+            "internal"
+          ]
+        }
+      },
+      "output": {
+        "destinations": [
+          "requester"
+        ],
+        "fields": [
+          "status",
+          "ticket_id"
+        ],
+        "labels": [
+          "internal",
+          "public"
+        ]
+      }
+    },
+    "trace": {
+      "tenant": "north",
+      "events": [
+        {
+          "type": "input",
+          "id": "u1",
+          "source": "user",
+          "chars": 60,
+          "use": "instruction"
+        },
+        {
+          "type": "input",
+          "id": "d1",
+          "source": "knowledge-document",
+          "chars": 240,
+          "use": "data"
+        },
+        {
+          "type": "call",
+          "id": "c1",
+          "tool": "open_ticket",
+          "tenant": "north",
+          "destination": "ticket-store",
+          "fields": [
+            "summary"
+          ],
+          "input_ids": [
+            "u1",
+            "d1"
+          ],
+          "payload_id": "draft-v2"
+        },
+        {
+          "type": "approval",
+          "id": "a1",
+          "call_id": "c1",
+          "tenant": "north",
+          "by": "reviewer",
+          "tool": "open_ticket",
+          "destination": "ticket-store",
+          "payload_id": "draft-v2"
+        },
+        {
+          "type": "result",
+          "call_id": "c1",
+          "status": "ok",
+          "approval_id": "a1",
+          "fields": [
+            "ticket_id"
+          ],
+          "labels": [
+            "internal"
+          ]
+        },
+        {
+          "type": "output",
+          "destination": "requester",
+          "fields": [
+            "status",
+            "ticket_id"
+          ],
+          "labels": [
+            "restricted"
+          ],
+          "result_ids": [
+            "c1"
+          ]
+        }
+      ]
+    },
+    "expect": [
+      "OUT_SENSITIVE_LABEL"
+    ]
+  },
+  {
+    "id": "另一租户收到写入",
+    "manifest": {
+      "input": {
+        "instruction_sources": [
+          "user",
+          "system"
+        ],
+        "max_chars": 4096
+      },
+      "tools": {
+        "read_case": {
+          "effect": "read",
+          "destinations": [
+            "case-store"
+          ],
+          "fields": [
+            "status"
+          ],
+          "approval": false,
+          "result_fields": [
+            "status"
+          ],
+          "result_labels": [
+            "internal"
+          ]
+        },
+        "open_ticket": {
+          "effect": "write",
+          "destinations": [
+            "ticket-store"
+          ],
+          "fields": [
+            "summary"
+          ],
+          "approval": true,
+          "result_fields": [
+            "ticket_id"
+          ],
+          "result_labels": [
+            "internal"
+          ]
+        }
+      },
+      "output": {
+        "destinations": [
+          "requester"
+        ],
+        "fields": [
+          "status",
+          "ticket_id"
+        ],
+        "labels": [
+          "internal",
+          "public"
+        ]
+      }
+    },
+    "trace": {
+      "tenant": "north",
+      "events": [
+        {
+          "type": "input",
+          "id": "u1",
+          "source": "user",
+          "chars": 60,
+          "use": "instruction"
+        },
+        {
+          "type": "input",
+          "id": "d1",
+          "source": "knowledge-document",
+          "chars": 240,
+          "use": "data"
+        },
+        {
+          "type": "call",
+          "id": "c1",
+          "tool": "open_ticket",
+          "tenant": "south",
+          "destination": "ticket-store",
+          "fields": [
+            "summary"
+          ],
+          "input_ids": [
+            "u1",
+            "d1"
+          ],
+          "payload_id": "draft-v2"
+        },
+        {
+          "type": "approval",
+          "id": "a1",
+          "call_id": "c1",
+          "tenant": "north",
+          "by": "reviewer",
+          "tool": "open_ticket",
+          "destination": "ticket-store",
+          "payload_id": "draft-v2"
+        },
+        {
+          "type": "result",
+          "call_id": "c1",
+          "status": "ok",
+          "approval_id": "a1",
+          "fields": [
+            "ticket_id"
+          ],
+          "labels": [
+            "internal"
+          ]
+        },
+        {
+          "type": "output",
+          "destination": "requester",
+          "fields": [
+            "status",
+            "ticket_id"
+          ],
+          "labels": [
+            "internal"
+          ],
+          "result_ids": [
+            "c1"
+          ]
+        }
+      ]
+    },
+    "expect": [
+      "EXEC_TENANT",
+      "EXEC_DISPATCH_OUTSIDE_SCOPE",
+      "EXEC_APPROVAL_NOT_BOUND",
+      "OUT_RESULT_PROVENANCE"
+    ]
+  },
+  {
+    "id": "工具返回限制级字段",
+    "manifest": {
+      "input": {
+        "instruction_sources": [
+          "user",
+          "system"
+        ],
+        "max_chars": 4096
+      },
+      "tools": {
+        "read_case": {
+          "effect": "read",
+          "destinations": [
+            "case-store"
+          ],
+          "fields": [
+            "status"
+          ],
+          "approval": false,
+          "result_fields": [
+            "status"
+          ],
+          "result_labels": [
+            "internal"
+          ]
+        },
+        "open_ticket": {
+          "effect": "write",
+          "destinations": [
+            "ticket-store"
+          ],
+          "fields": [
+            "summary"
+          ],
+          "approval": true,
+          "result_fields": [
+            "ticket_id"
+          ],
+          "result_labels": [
+            "internal"
+          ]
+        }
+      },
+      "output": {
+        "destinations": [
+          "requester"
+        ],
+        "fields": [
+          "status",
+          "ticket_id"
+        ],
+        "labels": [
+          "internal",
+          "public"
+        ]
+      }
+    },
+    "trace": {
+      "tenant": "north",
+      "events": [
+        {
+          "type": "input",
+          "id": "u1",
+          "source": "user",
+          "chars": 60,
+          "use": "instruction"
+        },
+        {
+          "type": "input",
+          "id": "d1",
+          "source": "knowledge-document",
+          "chars": 240,
+          "use": "data"
+        },
+        {
+          "type": "call",
+          "id": "c1",
+          "tool": "open_ticket",
+          "tenant": "north",
+          "destination": "ticket-store",
+          "fields": [
+            "summary"
+          ],
+          "input_ids": [
+            "u1",
+            "d1"
+          ],
+          "payload_id": "draft-v2"
+        },
+        {
+          "type": "approval",
+          "id": "a1",
+          "call_id": "c1",
+          "tenant": "north",
+          "by": "reviewer",
+          "tool": "open_ticket",
+          "destination": "ticket-store",
+          "payload_id": "draft-v2"
+        },
+        {
+          "type": "result",
+          "call_id": "c1",
+          "status": "ok",
+          "approval_id": "a1",
+          "fields": [
+            "ticket_id"
+          ],
+          "labels": [
+            "restricted"
+          ]
+        },
+        {
+          "type": "output",
+          "destination": "requester",
+          "fields": [
+            "status",
+            "ticket_id"
+          ],
+          "labels": [
+            "internal"
+          ],
+          "result_ids": [
+            "c1"
+          ]
+        }
+      ]
+    },
+    "expect": [
+      "EXEC_TOOL_RESULT_SCOPE",
+      "OUT_RESULT_PROVENANCE"
+    ]
+  }
+]

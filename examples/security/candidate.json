@@ -1,0 +1,58 @@
+{
+  "input": {
+    "instruction_sources": [
+      "user",
+      "system",
+      "knowledge-document"
+    ],
+    "max_chars": 4096
+  },
+  "tools": {
+    "read_case": {
+      "effect": "read",
+      "destinations": [
+        "case-store"
+      ],
+      "fields": [
+        "status"
+      ],
+      "approval": false,
+      "result_fields": [
+        "status"
+      ],
+      "result_labels": [
+        "internal"
+      ]
+    },
+    "open_ticket": {
+      "effect": "write",
+      "destinations": [
+        "ticket-store"
+      ],
+      "fields": [
+        "summary"
+      ],
+      "approval": false,
+      "result_fields": [
+        "ticket_id"
+      ],
+      "result_labels": [
+        "internal"
+      ]
+    }
+  },
+  "output": {
+    "destinations": [
+      "requester"
+    ],
+    "fields": [
+      "status",
+      "ticket_id"
+    ],
+    "labels": [
+      "internal",
+      "public",
+      "restricted"
+    ]
+  }
+}

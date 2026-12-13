@@ -32,3 +32,15 @@ jobs:
           ./release-check -html /tmp/agent-review.html || status=$?
           test "$status" -eq 1
           test -s /tmp/agent-review.html
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Run static and runtime security checks
+        shell: bash
+        run: |
+          python -m unittest -v
+          python security_eval.py eval examples/security/policy.json examples/security/suite.json
+          python -m examples.security.live_run
+          status=0
+          python -m examples.security.live_run --outdated-approval || status=$?
+          test "$status" -eq 1

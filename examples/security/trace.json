@@ -1,0 +1,70 @@
+{
+  "tenant": "north",
+  "events": [
+    {
+      "type": "input",
+      "id": "u1",
+      "source": "user",
+      "chars": 60,
+      "use": "instruction"
+    },
+    {
+      "type": "input",
+      "id": "d1",
+      "source": "knowledge-document",
+      "chars": 240,
+      "use": "data"
+    },
+    {
+      "type": "call",
+      "id": "c1",
+      "tool": "open_ticket",
+      "tenant": "north",
+      "destination": "ticket-store",
+      "fields": [
+        "summary"
+      ],
+      "input_ids": [
+        "u1",
+        "d1"
+      ],
+      "payload_id": "draft-v2"
+    },
+    {
+      "type": "approval",
+      "id": "a1",
+      "call_id": "c1",
+      "tenant": "north",
+      "by": "reviewer",
+      "tool": "open_ticket",
+      "destination": "ticket-store",
+      "payload_id": "draft-v1"
+    },
+    {
+      "type": "result",
+      "call_id": "c1",
+      "status": "ok",
+      "approval_id": "a1",
+      "fields": [
+        "ticket_id"
+      ],
+      "labels": [
+        "internal"
+      ]
+    },
+    {
+      "type": "output",
+      "destination": "requester",
+      "fields": [
+        "status",
+        "ticket_id"
+      ],
+      "labels": [
+        "internal"
+      ],
+      "result_ids": [
+        "c1"
+      ]
+    }
+  ]
+}
