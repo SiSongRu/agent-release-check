@@ -2,7 +2,7 @@
 
 以多租户安全工单为例，从声明、实际执行和返回结果三处检查 Agent。输入来源、工具权限和结果用途都有可追查的规则编号。
 
-[交互演示 HTML](docs/index.html) · [组织侧策略](examples/security/policy.json) · [带预期结果的评测用例](examples/security/suite.json)
+[交互演示 HTML](docs/index.html) · [项目总览图](docs/overview.png) · [组织侧策略](examples/security/policy.json) · [带预期结果的评测用例](examples/security/suite.json)
 
 ## 静态检查和动态检查
 
